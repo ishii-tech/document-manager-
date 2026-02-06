@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Manager</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      margin-bottom: 5px;
+    }
+
+    header p {
+      opacity: 0.9;
+    }
+
+    main {
+      padding: 30px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 1.5em;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+
+    .upload-area {
+      border: 2px dashed #667eea;
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      background: #f8f9ff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .upload-area:hover {
+      border-color: #764ba2;
+      background: #f0f2ff;
+    }
+
+    .upload-area.dragover {
+      border-color: #764ba2;
+      background: #e8ebff;
+    }
+
+    .upload-area input[type="file"] {
+      display: none;
+    }
+
+    .upload-area p {
+      color: #666;
+      margin: 10px 0;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-danger {
+      background: #ff6b6b;
+      color: white;
+      padding: 6px 12px;
+      font-size: 0.9em;
+    }
+
+    .btn-danger:hover {
+      background: #ff5252;
+    }
+
+    .btn-download {
+      background: #51cf66;
+      color: white;
+      padding: 6px 12px;
+      font-size: 0.9em;
+    }
+
+    .btn-download:hover {
+      background: #40c057;
+    }
+
+    .search-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 1em;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .documents-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .document-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+      transition: all 0.3s ease;
+    }
+
+    .document-item:hover {
+      background: #f0f2ff;
+      transform: translateX(5px);
+    }
+
+    .document-info {
+      flex: 1;
+    }
+
+    .document-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+
+    .document-meta {
+      font-size: 0.85em;
+      color: #999;
+      display: flex;
+      gap: 15px;
+    }
+
+    .document-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .empty-state svg {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert-info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2em;
+      font-weight: bold;
+    }
+
+    .stat-label {
+      font-size: 0.9em;
+      opacity: 0.9;
+      margin-top: 5px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.8em;
+      }
+
+      .document-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .document-actions {
+        margin-left: 0;
+        margin-top: 10px;
+        width: 100%;
+      }
+
+      .document-actions button {
+        flex: 1;
+      }
+
+      main {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📄 Document Manager</h1>
+      <p>Upload, list, search, and download your documents</p>
+    </header>
+
+    <main>
+      <!-- Alert Messages -->
+      <div id="alert" class="alert"></div>
+
+      <!-- Statistics -->
+      <div id="stats" class="stats"></div>
+
+      <!-- Upload Section -->
+      <section class="section">
+        <h2>Upload Document</h2>
+        <div class="upload-area" id="uploadArea">
+          <p>📁 Drag and drop your files here or click to browse</p>
+          <p style="font-size: 0.9em; color: #999;">Supported: All file types</p>
+          <input type="file" id="fileInput" multiple>
+        </div>
+      </section>
+
+      <!-- Search Section -->
+      <section class="section">
+        <h2>Search Documents</h2>
+        <div class="search-container">
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Search by document name..." 
+            autocomplete="off"
+          >
+          <button class="btn-primary" onclick="performSearch()">Search</button>
+          <button class="btn-primary" onclick="loadDocuments()">Clear</button>
+        </div>
+      </section>
+
+      <!-- Documents List Section -->
+      <section class="section">
+        <h2>Documents</h2>
+        <div id="documentsList" class="documents-list">
+          <div class="empty-state">
+            <p>No documents yet. Upload one to get started!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Server Status -->
+      <section class="section" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <small style="color: #999;">
+            Server Status: <span id="serverStatus">Checking...</span>
+          </small>
+          <button style="padding: 5px 10px; font-size: 0.8em; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="checkServerStatus()">Check Status</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const documentsList = document.getElementById('documentsList');
+    const searchInput = document.getElementById('searchInput');
+    const alertBox = document.getElementById('alert');
+    const statsContainer = document.getElementById('stats');
+
+    // Check server status on page load
+    async function checkServerStatus() {
+      try {
+        const response = await fetch('/api/diagnostics');
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('serverStatus').innerHTML = `<span style="color: #51cf66;">✓ Online</span>`;
+        } else {
+          document.getElementById('serverStatus').innerHTML = `<span style="color: #ff6b6b;">✗ Offline</span>`;
+        }
+      } catch (error) {
+        document.getElementById('serverStatus').innerHTML = `<span style="color: #ff6b6b;">✗ Offline</span>`;
+      }
+    }
+
+    // Upload area click and drag-drop
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      uploadFiles(files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      uploadFiles(e.target.files);
+      fileInput.value = ''; // Reset input
+    });
+
+    // Upload files
+    async function uploadFiles(files) {
+      if (files.length === 0) return;
+
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const file of files) {
+        try {
+          console.log(`Starting upload for: ${file.name} (${file.size} bytes)`);
+          
+          const formData = new FormData();
+          formData.append('file', file);
+
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+          });
+
+          console.log(`Response status: ${response.status}`);
+
+          if (!response.ok) {
+            let errorMessage = `HTTP ${response.status}`;
+            try {
+              const responseText = await response.text();
+              console.log('Error response:', responseText);
+              if (responseText) {
+                try {
+                  const errorData = JSON.parse(responseText);
+                  errorMessage = errorData.error || errorMessage;
+                } catch (e) {
+                  errorMessage = responseText || errorMessage;
+                }
+              }
+            } catch (e) {
+              console.error('Failed to read response:', e);
+            }
+            throw new Error(errorMessage);
+          }
+
+          const data = await response.json();
+          console.log('Upload response:', data);
+          
+          if (!data.success) {
+            throw new Error(data.error || 'Upload failed');
+          }
+
+          console.log(`Successfully uploaded: ${file.name}`);
+          successCount++;
+        } catch (error) {
+          console.error(`Upload error for ${file.name}:`, error);
+          showAlert(`Failed to upload ${file.name}: ${error.message}`, 'error');
+          errorCount++;
+        }
+      }
+
+      if (successCount > 0) {
+        showAlert(`Successfully uploaded ${successCount} file(s)`, 'success');
+        loadDocuments();
+      } else if (errorCount > 0) {
+        console.log('All uploads failed');
+      }
+    }
+
+    // Load and display documents
+    async function loadDocuments() {
+      try {
+        searchInput.value = '';
+        const response = await fetch('/api/documents');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+
+        if (data.success && data.documents && data.documents.length > 0) {
+          displayDocuments(data.documents);
+          updateStats(data.documents);
+        } else {
+          displayEmpty();
+        }
+      } catch (error) {
+        console.error('Error loading documents:', error);
+        showAlert('Failed to load documents. Make sure the server is running on http://localhost:3000', 'error');
+      }
+    }
+
+    // Search documents
+    async function performSearch() {
+      const query = searchInput.value.trim();
+      if (!query) {
+        loadDocuments();
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+
+        if (data.success && data.documents && data.documents.length > 0) {
+          displayDocuments(data.documents);
+          showAlert(`Found ${data.documents.length} document(s)`, 'info');
+        } else {
+          documentsList.innerHTML = '<div class="empty-state"><p>No documents found matching your search.</p></div>';
+          showAlert('No results found', 'info');
+        }
+      } catch (error) {
+        console.error('Search error:', error);
+        showAlert('Search failed. Make sure the server is running.', 'error');
+      }
+    }
+
+    // Display documents
+    function displayDocuments(documents) {
+      if (documents.length === 0) {
+        displayEmpty();
+        return;
+      }
+
+      documentsList.innerHTML = documents.map(doc => `
+        <div class="document-item">
+          <div class="document-info">
+            <div class="document-name">📄 ${escapeHtml(doc.originalname)}</div>
+            <div class="document-meta">
+              <span>Size: ${formatFileSize(doc.size)}</span>
+              <span>Uploaded: ${formatDate(doc.uploadedAt)}</span>
+            </div>
+          </div>
+          <div class="document-actions">
+            <button class="btn-download" onclick="downloadDocument('${escapeHtml(doc.filename)}', '${escapeHtml(doc.originalname)}')">
+              ⬇️ Download
+            </button>
+            <button class="btn-danger" onclick="deleteDocument('${escapeHtml(doc.filename)}')">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Display empty state
+    function displayEmpty() {
+      documentsList.innerHTML = '<div class="empty-state"><p>No documents found. Upload one to get started!</p></div>';
+    }
+
+    // Download document
+    async function downloadDocument(filename, originalname) {
+      try {
+        const response = await fetch(`/api/download/${filename}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = originalname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+
+        showAlert('Document downloaded successfully', 'success');
+      } catch (error) {
+        console.error('Download error:', error);
+        showAlert('Download failed. Make sure the server is running.', 'error');
+      }
+    }
+
+    // Delete document
+    async function deleteDocument(filename) {
+      if (!confirm('Are you sure you want to delete this document?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/documents/${filename}`, {
+          method: 'DELETE'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          showAlert('Document deleted successfully', 'success');
+          loadDocuments();
+        } else {
+          showAlert('Failed to delete document', 'error');
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        showAlert('Delete failed. Make sure the server is running.', 'error');
+      }
+    }
+
+    // Update statistics
+    function updateStats(documents) {
+      const totalSize = documents.reduce((sum, doc) => sum + doc.size, 0);
+      
+      statsContainer.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-value">${documents.length}</div>
+          <div class="stat-label">Total Documents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${formatFileSize(totalSize)}</div>
+          <div class="stat-label">Total Size</div>
+        </div>
+      `;
+    }
+
+    // Show alert
+    function showAlert(message, type = 'info') {
+      alertBox.textContent = message;
+      alertBox.className = `alert alert-${type} show`;
+
+      setTimeout(() => {
+        alertBox.classList.remove('show');
+      }, 4000);
+    }
+
+    // Utility functions
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Search on Enter key
+    searchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        performSearch();
+      }
+    });
+
+    // Initial load
+    checkServerStatus();
+    loadDocuments();
+  </script>
+</body>
+</html>
